@@ -1,0 +1,11 @@
+.git
+.gitignore
+.superpowers
+.taste-skill
+data
+docs
+shots
+node_modules
+*.db
+*.db-wal
+*.db-shm

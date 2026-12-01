@@ -1,11 +1,10 @@
 .git
 .gitignore
-.superpowers
-.taste-skill
+.env
+.DS_Store
+README.md
+test
 data
-docs
-shots
-assets
 node_modules
 *.db
 *.db-wal

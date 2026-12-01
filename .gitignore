@@ -1,8 +1,7 @@
+node_modules/
 data/
-.superpowers/
-.taste-skill/
-shots/
 *.db
 *.db-wal
 *.db-shm
-node_modules/
+.env
+.DS_Store

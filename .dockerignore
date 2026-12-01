@@ -5,6 +5,7 @@
 data
 docs
 shots
+assets
 node_modules
 *.db
 *.db-wal

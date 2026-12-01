@@ -1,8 +1,19 @@
 # Shorten
 
+![Shorten AI-generated concept banner](./assets/banner.jpg)
+
 A deployable URL shortening website built with Node.js, built-in `node:sqlite`, pure-JS SVG QR codes, and zero external runtime dependencies.
 
 For complete architecture, session context, security rules, and API documentation, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).
+
+## Screenshots
+
+| Dark Mode | Light Mode |
+| --- | --- |
+| ![Shorten home screen with instant LAN QR code in dark mode](./assets/home-dark.png) | ![Shorten home screen in light mode](./assets/home-light.png) |
+| ![Link Stats telemetry view in dark mode](./assets/telemetry-dark.png) | ![Link Stats telemetry view in light mode](./assets/telemetry-light.png) |
+
+_Banner artwork above is AI-generated; the four interface images are unedited screenshots captured from the running app._
 
 ## Requirements
 

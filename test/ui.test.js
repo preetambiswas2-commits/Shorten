@@ -17,7 +17,7 @@ function startRealApp() {
   });
 }
 
-test('serves accessible Sunlit Ceramic HTML shell and static assets with zero em dashes', async () => {
+test('serves accessible home and telemetry HTML shells and static assets with zero em dashes', async () => {
   const srv = await startRealApp();
   try {
     const htmlRes = await fetch(`${srv.baseUrl}/`);
@@ -33,15 +33,50 @@ test('serves accessible Sunlit Ceramic HTML shell and static assets with zero em
     assert.match(html, /<label[^>]+for="target-url"/);
     assert.match(html, /<label[^>]+for="custom-slug"/);
     assert.match(html, /<label[^>]+for="expires-in"/);
-    assert.match(html, /id="theme-toggle"[^>]+aria-pressed=/);
+    assert.match(html, /src="\/theme\.js"/);
+    assert.match(html, /id="theme-toggle"/);
+    assert.match(html, /id="account-btn"/);
+    assert.match(html, /id="telemetry-nav-btn"[^>]+hidden/);
+    assert.match(html, /href="\/telemetry"/);
+    assert.doesNotMatch(html, /id="motion-toggle"/);
+    assert.match(html, /id="fluid-canvas"/);
+    assert.match(html, /id="signal-canvas"/);
+    assert.doesNotMatch(html, /id="sample-url-btn"/);
+    assert.match(html, /class="footer-pill"/);
+    assert.match(html, /href="\/docs"/);
+    assert.match(html, /href="\/privacy"/);
+    assert.match(html, /href="\/terms"/);
+    assert.doesNotMatch(html, /class="footer-status-link"/);
     assert.match(html, /role="alert"/);
     assert.match(html, /id="recent-list"/);
     assert.doesNotMatch(html, /—/);
 
+    for (const pagePath of ['/telemetry', '/docs', '/privacy', '/terms']) {
+      const pageRes = await fetch(`${srv.baseUrl}${pagePath}`);
+      assert.equal(pageRes.status, 200, `${pagePath} should return 200`);
+      assert.match(pageRes.headers.get('content-type') || '', /text\/html/);
+      const pageHtml = await pageRes.text();
+      assert.equal((pageHtml.match(/<h1\b/g) || []).length, 1, `${pagePath} must have one h1`);
+      assert.doesNotMatch(pageHtml, /—/, `${pagePath} must have zero em dashes`);
+      assert.match(pageHtml, /src="\/theme\.js"/, `${pagePath} must load /theme.js`);
+      assert.match(pageHtml, /id="theme-toggle"/, `${pagePath} must render theme toggle`);
+      if (pagePath === '/telemetry') {
+        assert.match(pageHtml, /id="telemetry-gate"/);
+        assert.match(pageHtml, /id="telemetry-dashboard"[^>]+hidden/);
+        assert.match(pageHtml, /id="orbital-flow-canvas"/);
+        assert.match(pageHtml, /id="velocity-chart-canvas"/);
+        assert.match(pageHtml, /id="account-btn"/);
+      }
+    }
+
     for (const [assetPath, expectedType] of [
       ['/styles.css', /text\/css/],
-      ['/app.js', /application\/javascript/],
       ['/theme.js', /application\/javascript/],
+      ['/app.js', /application\/javascript/],
+      ['/telemetry.js', /application\/javascript/],
+      ['/subpage.js', /application\/javascript/],
+      ['/fluid.js', /application\/javascript/],
+      ['/signal-viz.js', /application\/javascript/],
       ['/qr.js', /application\/javascript/],
     ]) {
       const res = await fetch(`${srv.baseUrl}${assetPath}`);
@@ -55,14 +90,17 @@ test('serves accessible Sunlit Ceramic HTML shell and static assets with zero em
   }
 });
 
-test('styles.css defines verified light/dark tokens, cursor pointer, focus-visible, 44px targets, and reduced motion', () => {
+test('styles.css defines Petrol Blue / Ivory / Saffron Gold 60-30-10 dark and light tokens, hidden enforcement, cursor pointer, focus-visible, 44px targets, and reduced motion', () => {
   const css = fs.readFileSync(path.resolve('public/styles.css'), 'utf8');
-  assert.match(css, /\[data-theme="light"\]|:root/);
+  assert.match(css, /:root\s*,/);
   assert.match(css, /\[data-theme="dark"\]/);
-  assert.match(css, /#FBF9F5/i);
-  assert.match(css, /#155E3B/i);
-  assert.match(css, /#121412/i);
-  assert.match(css, /#5CD693/i);
+  assert.match(css, /\[data-theme="light"\]/);
+  assert.match(css, /#092430/i);
+  assert.match(css, /#F8F4EA/i);
+  assert.match(css, /#F2AE23/i);
+  assert.match(css, /#7D4800/i);
+  assert.match(css, /#0B2733/i);
+  assert.match(css, /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
   assert.match(css, /cursor:\s*pointer/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /min-height:\s*44px/);

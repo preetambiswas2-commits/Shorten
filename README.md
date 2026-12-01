@@ -2,6 +2,8 @@
 
 A deployable URL shortening website built with Node.js, built-in `node:sqlite`, pure-JS SVG QR codes, and zero external runtime dependencies.
 
+For complete architecture, session context, security rules, and API documentation, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).
+
 ## Requirements
 
 - Node.js `>=22.13.0` (verified on `v26.13.1`)
@@ -24,6 +26,12 @@ npm test
 | `DB_PATH` | `./data/links.db` | SQLite database file path |
 | `BASE_URL` | *(derived from Host)* | Canonical public origin (for example `https://sho.rt`) |
 | `TRUST_PROXY` | `false` | Set `true` behind a reverse proxy so `X-Forwarded-Proto` and `X-Forwarded-For` are honored |
+| `PREFER_LAN_ORIGIN` | `true` *(CLI)* | Replaces `localhost` with the machine's active LAN IPv4 address for phone-scannable QR codes when `BASE_URL` is unset |
+| `SESSION_SECRET` | *(random per boot)* | HMAC secret for persistent signed `HttpOnly` Gmail session cookies |
+| `GOOGLE_CLIENT_ID` | *(unset)* | Google OAuth 2.0 client ID for production "Continue with Google" login (enables local Gmail mode on localhost when unset) |
+| `GOOGLE_CLIENT_SECRET` | *(unset)* | Google OAuth 2.0 client secret (callback path: `/auth/google/callback`) |
+| `ALLOWED_GMAIL` | *(any verified)* | Optional comma-separated list of Gmail addresses permitted to sign in |
+| `ALLOW_LOCAL_AUTH` | `false` | Set `true` only if you intentionally want passwordless Gmail sign-in on a non-localhost host without OAuth |
 
 ## Deploying with Docker
 

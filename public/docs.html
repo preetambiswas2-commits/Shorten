@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How It Works | Shorten</title>
+  <meta name="description" content="Plain-English guide to creating short links, downloading QR codes, saving with Gmail, and checking clicks.">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+</head>
+<body class="doc-page">
+  <canvas id="fluid-canvas" class="fluid-canvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to help guide</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="wordmark">
+        <svg class="brand-glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="glyph-loop-a" d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path class="glyph-loop-b" d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <circle class="glyph-core" cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+        <span>Shorten</span>
+      </a>
+      <nav class="header-actions" aria-label="Main menu">
+        <a href="/" class="header-control">Create a link</a>
+        <a id="telemetry-nav-btn" href="/telemetry" class="header-control" hidden>Link Stats</a>
+        <button id="theme-toggle" class="header-control theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon-slot" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container main-shell">
+    <article class="workbench doc-article">
+      <p class="status-code">Help Guide</p>
+      <h1 class="doc-title">How Shorten works</h1>
+      <p class="subhead">Everything you need to know to shrink a long web link, download a QR code, and check clicks in plain English.</p>
+
+      <section id="guide" class="doc-section">
+        <h2>Creating and sharing a short link</h2>
+        <ul class="doc-list">
+          <li><strong>1. Paste your long website link:</strong> Copy any web address from your browser bar and paste it into the first box on the home page.</li>
+          <li><strong>2. Add a custom ending (optional):</strong> Type a short name like <code>summer</code> if you want a custom ending, or leave it blank and Shorten will pick one for you.</li>
+          <li><strong>3. Choose how long it stays active:</strong> Keep it set to <strong>Forever</strong>, or pick <strong>1 day</strong>, <strong>7 days</strong>, or <strong>30 days</strong> if the link is only needed for a limited time.</li>
+          <li><strong>4. Copy or download QR code:</strong> Click <strong>Shorten link</strong>, then use <strong>Copy link</strong> or <strong>Download QR code</strong> so people can open your page by scanning with their phone camera.</li>
+        </ul>
+      </section>
+
+      <section id="gmail" class="doc-section">
+        <h2>Saving links with Gmail &amp; unlocking Link Stats</h2>
+        <p>When using Shorten without signing in, there is no tracking or stats screen: you simply make and share clean short links and QR codes. Click <strong>Connect Gmail</strong> in the top menu to unlock your private custom link list and <strong>Link Stats</strong>.</p>
+        <p>Once signed in with Gmail, open <strong>Link Stats</strong> anytime to see how many people clicked each custom link, whether they used a phone or computer, and which websites visitors came from.</p>
+      </section>
+
+      <section id="source" class="doc-section">
+        <h2>For developers &amp; site owners (Open Source)</h2>
+        <p>Shorten runs on built-in Node.js modules and SQLite with zero third-party runtime packages. It includes <code>server.js</code>, <code>lib/db.js</code>, <code>lib/validate.js</code>, <code>lib/qr.js</code>, signed Google sign-in support in <code>lib/auth.js</code>, and a <code>Dockerfile</code>.</p>
+        <ul class="doc-list">
+          <li><code>POST /api/links</code>: Create a link with JSON <code>{ target_url, slug, expires_in }</code> where <code>expires_in</code> is <code>never</code>, <code>24h</code>, <code>7d</code>, or <code>30d</code>.</li>
+          <li><code>GET /:slug</code>: Opens the saved destination link with HTTP <code>302</code>, or shows HTTP <code>410</code> if expired / <code>404</code> if not found.</li>
+          <li><code>GET /api/telemetry?window=24h</code> &amp; <code>GET /healthz</code>: Authenticated Link Stats JSON and database health status.</li>
+        </ul>
+        <p>Set <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and <code>SESSION_SECRET</code> to enable live Google sign-in (callback: <code>/auth/google/callback</code>). Without those keys on localhost, you can connect directly with a local Gmail session.</p>
+        <pre class="doc-code">git remote add origin https://github.com/your-handle/shorten.git
+git push -u origin feat/url-shortener</pre>
+        <pre class="doc-code">docker build -t shorten .
+docker run -p 3000:3000 -v shorten_data:/data -e TRUST_PROXY=true shorten</pre>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-shell">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="/" class="wordmark footer-wordmark">
+            <svg class="brand-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            </svg>
+            <span>Shorten</span>
+          </a>
+          <p class="footer-tagline">Crisp short links and printable QR codes, minus the clutter.</p>
+          <a href="/docs#source" class="footer-pill">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            <span>Open Source</span>
+            <span class="footer-pill-tag">MIT</span>
+          </a>
+        </div>
+
+        <nav class="footer-links-grid" aria-label="Footer">
+          <div class="footer-col">
+            <h2 class="footer-col-title">Product</h2>
+            <a href="/">Create a link</a>
+            <a href="/#workbench">QR Generator</a>
+            <a id="footer-stats-link" href="/telemetry" hidden>Link Stats</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Guides</h2>
+            <a href="/docs">How it works</a>
+            <a href="/docs#source">Developer API</a>
+            <a href="/docs#source">Self-Hosting</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Legal</h2>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Shorten. Free open-source project.</p>
+        <div class="footer-badges" aria-label="Highlights">
+          <span>Ad-free</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Instant QR</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Clean sharing</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/subpage.js"></script>
+</body>
+</html>

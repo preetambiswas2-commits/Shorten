@@ -3,56 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shorten | Custom URL Shortener and QR Codes</title>
-  <meta name="description" content="Shorten long URLs with optional custom aliases, expiration windows, and crisp QR codes.">
-  <script src="/theme.js"></script>
+  <title>Shorten | Easy Link Shortener and QR Codes</title>
+  <meta name="description" content="Turn long website addresses into short, easy-to-share links and printable QR codes in seconds.">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to shortener</a>
+  <canvas id="fluid-canvas" class="fluid-canvas" aria-hidden="true"></canvas>
+
+  <a class="skip-link" href="#main">Skip to link shortener</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <!-- Brand wordmark: replace with final product name or logo -->
-      <a href="/" class="wordmark">Shorten</a>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
-        <svg class="theme-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M10 2.5a7.5 7.5 0 0 1 0 15V2.5Z" fill="currentColor"/>
+      <a href="/" class="wordmark">
+        <svg class="brand-glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="glyph-loop-a" d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path class="glyph-loop-b" d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <circle class="glyph-core" cx="12" cy="12" r="2" fill="currentColor"/>
         </svg>
-        <span id="theme-label">Dark theme</span>
-      </button>
+        <span>Shorten</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Main menu">
+        <a id="telemetry-nav-btn" href="/telemetry" class="header-control header-telemetry" hidden>
+          <svg class="telemetry-bars-icon" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path class="bar-a" d="M3.5 14.5V10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="bar-b" d="M9 14.5V4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="bar-c" d="M14.5 14.5V7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>Link Stats</span>
+          <span id="telemetry-nav-count" class="nav-count-badge" hidden>0</span>
+        </a>
+
+        <button id="account-btn" class="header-control header-account" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+              <rect x="2.2" y="3.8" width="13.6" height="10.4" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3 5l6 4.6L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span id="account-label">Connect Gmail</span>
+        </button>
+
+        <button id="theme-toggle" class="header-control theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon-slot" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main id="main" class="container main-shell">
     <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Shorten and share any link.</h1>
-      <p class="subhead">Paste a long URL, add an optional custom alias or expiration window, and copy your link or QR code.</p>
+      <h1 id="page-title" class="hero-title">
+        <span class="reveal-clip"><span class="reveal-line">Short, memorable links</span></span>
+        <span class="reveal-clip"><span class="reveal-line reveal-line-delay">built to <em class="hero-accent">share.</em></span></span>
+      </h1>
+      <div class="hero-spec-strip" aria-label="Features">
+        <span class="spec-item">For links longer than the article</span>
+        <span class="spec-sep" aria-hidden="true">/</span>
+        <span class="spec-item">Instant QR codes</span>
+        <span class="spec-sep" aria-hidden="true">/</span>
+        <span class="spec-item">Custom names</span>
+        <span id="hero-stats-spec" hidden>
+          <span class="spec-sep" aria-hidden="true">/</span>
+          <span class="spec-item">Private click stats</span>
+        </span>
+      </div>
     </section>
 
-    <section class="workbench" aria-label="URL shortener">
+    <section id="workbench" class="workbench" aria-label="Link shortener">
+      <div id="signal-stage" class="signal-stage">
+        <canvas id="signal-canvas" class="signal-canvas" aria-hidden="true"></canvas>
+        <div class="signal-overlay">
+          <span id="signal-source-label" class="signal-pill">See your link shrink</span>
+          <span id="signal-target-label" class="signal-pill signal-pill-accent">QR code included</span>
+        </div>
+      </div>
+
       <form id="shorten-form" novalidate>
         <div class="field-group">
-          <label for="target-url" class="field-label">Destination URL</label>
+          <label for="target-url" class="field-label">Long website link</label>
           <div class="primary-row">
-            <input
-              id="target-url"
-              name="target_url"
-              type="url"
-              inputmode="url"
-              autocomplete="url"
-              placeholder="https://example.com/your-long-page"
-              required
-              aria-describedby="form-error"
-            >
-            <button id="submit-btn" type="submit" class="btn-primary">Shorten link</button>
+            <div class="url-input-wrap">
+              <input
+                id="target-url"
+                name="target_url"
+                type="url"
+                inputmode="url"
+                autocomplete="url"
+                placeholder="https://example.com/your-long-page"
+                required
+                aria-describedby="form-error"
+              >
+            </div>
+            <button id="submit-btn" type="submit" class="btn-primary">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span id="submit-label" class="btn-label">Shorten link</span>
+            </button>
           </div>
         </div>
 
         <div class="options-grid">
           <div class="field-group">
-            <label for="custom-slug" class="field-label">Custom alias (optional)</label>
+            <label for="custom-slug" class="field-label">Custom ending <span class="label-optional">(optional)</span></label>
             <div class="slug-input-wrap">
               <span id="origin-prefix" class="slug-prefix" aria-hidden="true">/</span>
               <input
@@ -63,21 +118,26 @@
                 autocapitalize="none"
                 spellcheck="false"
                 maxlength="32"
-                placeholder="launch-notes"
+                placeholder="summer-trip"
                 aria-describedby="slug-hint form-error"
               >
             </div>
-            <p id="slug-hint" class="field-hint">3 to 32 letters, numbers, hyphens, or underscores.</p>
+            <p id="slug-hint" class="field-hint">Use 3 to 32 letters, numbers, dashes, or underscores.</p>
           </div>
 
           <div class="field-group">
-            <label for="expires-in" class="field-label">Expires</label>
-            <select id="expires-in" name="expires_in">
-              <option value="never">Never</option>
-              <option value="24h">24 hours</option>
-              <option value="7d">7 days</option>
-              <option value="30d">30 days</option>
-            </select>
+            <label for="expires-in" class="field-label">Keep link active</label>
+            <div class="select-wrap">
+              <select id="expires-in" name="expires_in">
+                <option value="never">Forever</option>
+                <option value="24h">24 hours</option>
+                <option value="7d">7 days</option>
+                <option value="30d">30 days</option>
+              </select>
+              <svg class="select-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -93,33 +153,163 @@
 
       <div id="result-card" class="result-card" hidden aria-live="polite">
         <div class="result-details">
-          <p class="result-eyebrow">Short link ready</p>
+          <p class="result-eyebrow">Your short link is ready</p>
           <a id="result-short-link" class="result-short-url" href="/" target="_blank" rel="noopener noreferrer"></a>
           <p id="result-target-url" class="result-target"></p>
           <p id="result-expiry" class="result-meta"></p>
           <div class="result-actions">
-            <button id="copy-result-btn" type="button" class="btn-secondary">Copy link</button>
-            <button id="download-qr-btn" type="button" class="btn-secondary">Download SVG</button>
+            <button id="copy-result-btn" type="button" class="btn-secondary">
+              <svg class="copy-glyph" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect class="glyph-copy-back" x="6" y="6" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <path class="glyph-copy-front" d="M12 4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path class="glyph-check" d="M4.5 9.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="copy-result-label">Copy link</span>
+            </button>
+            <button id="download-qr-btn" type="button" class="btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 3v8.5m0 0l-3.2-3.2M9 11.5l3.2-3.2M3.5 14.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Download QR code</span>
+            </button>
             <span id="copy-status" class="sr-only" aria-live="polite"></span>
           </div>
         </div>
         <div class="qr-box">
           <div id="qr-preview" class="qr-preview"></div>
+          <span class="qr-scan-beam" aria-hidden="true"></span>
         </div>
       </div>
     </section>
 
-    <section class="recent-section" aria-labelledby="recent-heading">
-      <div class="recent-header">
-        <h2 id="recent-heading">Recent links on this device</h2>
+    <section class="vault-section" aria-labelledby="recent-heading">
+      <div class="vault-header">
+        <div class="vault-title-group">
+          <h2 id="recent-heading">Your saved links</h2>
+          <p id="vault-scope-note" class="vault-scope-note">Saved here in this browser</p>
+        </div>
+        <div class="vault-header-actions">
+          <button id="claim-links-btn" type="button" class="btn-secondary btn-compact" hidden>Save these links to Gmail</button>
+          <a id="vault-telemetry-link" href="/telemetry" class="vault-telemetry-link" hidden>See click stats</a>
+        </div>
       </div>
       <div id="recent-list" class="recent-list"></div>
     </section>
   </main>
 
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-dialog-title">
+    <div class="dialog-panel">
+      <div class="dialog-top">
+        <h2 id="account-dialog-title">Connect your Gmail</h2>
+        <button id="close-account-dialog" type="button" class="dialog-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="dialog-signed-out" class="dialog-body">
+        <p class="dialog-copy" id="oauth-mode-note">
+          Sign in with your Gmail address to save your custom links and unlock Link Stats (how many people clicked and where they came from).
+        </p>
+
+        <div id="google-oauth-section" hidden>
+          <a href="/auth/google" class="btn-primary dialog-full-btn">
+            <span>Continue with Google</span>
+          </a>
+        </div>
+
+        <form id="local-gmail-form" class="dialog-form" novalidate hidden>
+          <div class="field-group">
+            <label for="gmail-address-input" class="field-label">Your Gmail address</label>
+            <input
+              id="gmail-address-input"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@gmail.com"
+              required
+            >
+          </div>
+          <div id="gmail-error" class="error-banner" role="alert" hidden>
+            <span id="gmail-error-text"></span>
+          </div>
+          <button id="local-gmail-submit" type="submit" class="btn-primary dialog-full-btn">
+            <span>Connect Gmail</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="dialog-signed-in" class="dialog-body" hidden>
+        <div class="signed-in-card">
+          <div id="dialog-user-badge" class="signed-in-avatar" aria-hidden="true">G</div>
+          <div class="signed-in-meta">
+            <p id="dialog-user-name" class="signed-in-name"></p>
+            <p id="dialog-user-email" class="signed-in-email"></p>
+            <p id="dialog-user-provider" class="signed-in-provider"></p>
+          </div>
+        </div>
+        <div class="dialog-actions-row">
+          <a href="/telemetry" class="btn-primary dialog-action-item">See click stats</a>
+          <button id="logout-btn" type="button" class="btn-secondary dialog-action-item">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
-    <div class="container">
-      <p>Short links redirect with HTTP 302 and stop working automatically when an expiration time passes.</p>
+    <div class="container footer-shell">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="/" class="wordmark footer-wordmark">
+            <svg class="brand-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            </svg>
+            <span>Shorten</span>
+          </a>
+          <p class="footer-tagline">Crisp short links and printable QR codes, minus the clutter.</p>
+          <a href="/docs#source" class="footer-pill">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            <span>Open Source</span>
+            <span class="footer-pill-tag">MIT</span>
+          </a>
+        </div>
+
+        <nav class="footer-links-grid" aria-label="Footer">
+          <div class="footer-col">
+            <h2 class="footer-col-title">Product</h2>
+            <a href="/">Create a link</a>
+            <a href="/#workbench">QR Generator</a>
+            <a id="footer-stats-link" href="/telemetry" hidden>Link Stats</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Guides</h2>
+            <a href="/docs">How it works</a>
+            <a href="/docs#source">Developer API</a>
+            <a href="/docs#source">Self-Hosting</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Legal</h2>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Shorten. Free open-source project.</p>
+        <div class="footer-badges" aria-label="Highlights">
+          <span>Ad-free</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Instant QR</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Clean sharing</span>
+        </div>
+      </div>
     </div>
   </footer>
 

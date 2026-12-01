@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Stats | Shorten</title>
+  <meta name="description" content="Sign in with Gmail to see how many people clicked your custom short links, which devices they used, and where they came from.">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+</head>
+<body class="telemetry-page">
+  <canvas id="fluid-canvas" class="fluid-canvas" aria-hidden="true"></canvas>
+
+  <a class="skip-link" href="#main">Skip to link stats</a>
+
+  <header class="site-header">
+    <div class="container telemetry-container header-inner">
+      <a href="/" class="wordmark">
+        <svg class="brand-glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="glyph-loop-a" d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path class="glyph-loop-b" d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <circle class="glyph-core" cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+        <span>Shorten</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Main menu">
+        <a href="/" class="header-control">Create a link</a>
+        <a id="telemetry-nav-btn" href="/telemetry" aria-current="page" class="header-control header-telemetry is-current" hidden>
+          <svg class="telemetry-bars-icon" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path class="bar-a" d="M3.5 14.5V10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="bar-b" d="M9 14.5V4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="bar-c" d="M14.5 14.5V7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>Link Stats</span>
+        </a>
+
+        <button id="account-btn" class="header-control header-account" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+              <rect x="2.2" y="3.8" width="13.6" height="10.4" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3 5l6 4.6L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span id="account-label">Connect Gmail</span>
+        </button>
+
+        <button id="theme-toggle" class="header-control theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon-slot" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container telemetry-container telemetry-shell">
+    <section class="telemetry-hero-header" aria-labelledby="telemetry-title">
+      <div class="telemetry-heading-col">
+        <h1 id="telemetry-title" class="hero-title">
+          <span class="reveal-clip"><span class="reveal-line">Your link stats</span></span>
+          <span class="reveal-clip"><span class="reveal-line reveal-line-delay">in <em class="hero-accent">live motion.</em></span></span>
+        </h1>
+        <p id="telemetry-scope-text" class="subhead">Sign in with Gmail to track how many people clicked your custom links and where they came from.</p>
+      </div>
+
+      <div id="telemetry-controls" class="telemetry-controls" hidden>
+        <div class="window-segmented" role="group" aria-label="Time period">
+          <button type="button" class="window-btn" data-window="1h" aria-pressed="false">1 hr</button>
+          <button type="button" class="window-btn is-selected" data-window="24h" aria-pressed="true">24 hrs</button>
+          <button type="button" class="window-btn" data-window="7d" aria-pressed="false">7 days</button>
+        </div>
+        <button id="refresh-telemetry-btn" type="button" class="header-control refresh-btn">
+          <svg class="refresh-icon" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M15 9a6 6 0 1 1-1.76-4.24L15 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 3.2v3.3h-3.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="telemetry-error" class="error-banner" role="alert" hidden>
+      <span id="telemetry-error-text">Could not load your link stats right now.</span>
+    </div>
+
+    <section id="telemetry-gate" class="workbench status-card" aria-labelledby="gate-heading" hidden>
+      <p class="status-code">Gmail account required</p>
+      <h2 id="gate-heading">Sign in with Gmail to see your Link Stats</h2>
+      <p id="gate-copy" class="subhead">Without signing in, short links work cleanly with no tracking or stats page. Connect your Gmail to save custom links and see how many people clicked them and which websites visitors came from.</p>
+
+      <div id="gate-google-section" class="status-actions" hidden>
+        <a href="/auth/google" class="btn-primary dialog-full-btn">Continue with Google</a>
+      </div>
+
+      <form id="gate-gmail-form" class="dialog-form status-actions" novalidate hidden>
+        <div class="field-group">
+          <label for="gate-gmail-input" class="field-label">Your Gmail address</label>
+          <input
+            id="gate-gmail-input"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="name@gmail.com"
+            required
+          >
+        </div>
+        <div id="gate-gmail-error" class="error-banner" role="alert" hidden>
+          <span id="gate-gmail-error-text"></span>
+        </div>
+        <div class="dialog-actions-row">
+          <button id="gate-gmail-submit" type="submit" class="btn-primary dialog-action-item">Connect Gmail</button>
+          <a href="/" class="btn-secondary dialog-action-item">Back to shortener</a>
+        </div>
+      </form>
+    </section>
+
+    <div id="telemetry-dashboard" hidden>
+      <section class="kpi-grid" aria-label="Summary numbers">
+        <article class="kpi-card">
+          <p class="kpi-label">Links created</p>
+          <p id="kpi-total-links" class="kpi-value">0</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Working links</p>
+          <p id="kpi-active-links" class="kpi-value">0</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Total clicks</p>
+          <p id="kpi-total-redirects" class="kpi-value kpi-value-accent">0</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Recent activity</p>
+          <p id="kpi-window-events" class="kpi-value">0</p>
+        </article>
+      </section>
+
+      <section class="telemetry-stage-card" aria-labelledby="topology-heading">
+        <div class="stage-card-header">
+          <div>
+            <h2 id="topology-heading">Where clicks come from and go</h2>
+            <p id="topology-inspector" class="stage-inspector">Move your mouse over any item below to trace how visitors reach your links</p>
+          </div>
+          <a href="/" class="btn-secondary btn-compact">New short link</a>
+        </div>
+        <div class="orbital-canvas-wrap">
+          <canvas id="orbital-flow-canvas" class="orbital-canvas" aria-label="Chart showing how visitors travel from devices to short links to destination websites"></canvas>
+          <p id="orbital-empty-note" class="canvas-empty-overlay" hidden>
+            No links saved under your Gmail yet. Create a custom link while signed in to see visitor paths here.
+          </p>
+        </div>
+      </section>
+
+      <section class="telemetry-stage-card" aria-labelledby="velocity-heading">
+        <div class="stage-card-header">
+          <div>
+            <h2 id="velocity-heading">Clicks over time</h2>
+            <p id="velocity-readout" class="stage-inspector">Move over the bars to see when your links were created and clicked</p>
+          </div>
+          <div class="legend-row" aria-hidden="true">
+            <span class="legend-chip"><span class="legend-swatch swatch-accent"></span>Clicks</span>
+            <span class="legend-chip"><span class="legend-swatch swatch-muted"></span>New links</span>
+            <span class="legend-chip"><span class="legend-swatch swatch-line"></span>Running total</span>
+          </div>
+        </div>
+        <div class="velocity-canvas-wrap">
+          <canvas id="velocity-chart-canvas" class="velocity-canvas" aria-label="Chart showing clicks, new links, and running total over time"></canvas>
+        </div>
+      </section>
+
+      <div class="telemetry-split">
+        <section class="telemetry-panel" aria-labelledby="breakdown-heading">
+          <h2 id="breakdown-heading">Devices &amp; websites</h2>
+          <div class="breakdown-group">
+            <h3 class="breakdown-subhead">Visitor devices</h3>
+            <div id="device-bars" class="bar-list"></div>
+          </div>
+          <div class="breakdown-group">
+            <h3 class="breakdown-subhead">Where visitors came from</h3>
+            <div id="referrer-bars" class="bar-list"></div>
+          </div>
+        </section>
+
+        <section class="telemetry-panel" aria-labelledby="events-heading">
+          <h2 id="events-heading">Recent activity</h2>
+          <div id="event-feed" class="event-feed"></div>
+        </section>
+      </div>
+
+      <section class="telemetry-panel telemetry-table-panel" aria-labelledby="links-table-heading">
+        <div class="stage-card-header">
+          <h2 id="links-table-heading">Your links and click counts</h2>
+          <p class="stage-inspector">Click any short link below to open it and test a live click</p>
+        </div>
+        <div id="telemetry-links-list" class="telemetry-links-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-dialog-title">
+    <div class="dialog-panel">
+      <div class="dialog-top">
+        <h2 id="account-dialog-title">Connect your Gmail</h2>
+        <button id="close-account-dialog" type="button" class="dialog-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="dialog-signed-out" class="dialog-body">
+        <p class="dialog-copy" id="oauth-mode-note">
+          Sign in with your Gmail address to save your custom links and unlock Link Stats.
+        </p>
+
+        <div id="google-oauth-section" hidden>
+          <a href="/auth/google" class="btn-primary dialog-full-btn">
+            <span>Continue with Google</span>
+          </a>
+        </div>
+
+        <form id="local-gmail-form" class="dialog-form" novalidate hidden>
+          <div class="field-group">
+            <label for="gmail-address-input" class="field-label">Your Gmail address</label>
+            <input
+              id="gmail-address-input"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@gmail.com"
+              required
+            >
+          </div>
+          <div id="gmail-error" class="error-banner" role="alert" hidden>
+            <span id="gmail-error-text"></span>
+          </div>
+          <button id="local-gmail-submit" type="submit" class="btn-primary dialog-full-btn">
+            <span>Connect Gmail</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="dialog-signed-in" class="dialog-body" hidden>
+        <div class="signed-in-card">
+          <div id="dialog-user-badge" class="signed-in-avatar" aria-hidden="true">G</div>
+          <div class="signed-in-meta">
+            <p id="dialog-user-name" class="signed-in-name"></p>
+            <p id="dialog-user-email" class="signed-in-email"></p>
+            <p id="dialog-user-provider" class="signed-in-provider"></p>
+          </div>
+        </div>
+        <div class="dialog-actions-row">
+          <a href="/" class="btn-primary dialog-action-item">Back to home</a>
+          <button id="logout-btn" type="button" class="btn-secondary dialog-action-item">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container telemetry-container footer-shell">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="/" class="wordmark footer-wordmark">
+            <svg class="brand-glyph" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9.5 14.5C7 17 3.8 16.6 2.8 14.2C1.9 12 3 9 5.8 7.6L9.4 5.8C11.9 4.5 14.8 5.6 15.6 8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M14.5 9.5C17 7 20.2 7.4 21.2 9.8C22.1 12 21 15 18.2 16.4L14.6 18.2C12.1 19.5 9.2 18.4 8.4 16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            </svg>
+            <span>Shorten</span>
+          </a>
+          <p class="footer-tagline">Crisp short links and printable QR codes, minus the clutter.</p>
+          <a href="/docs#source" class="footer-pill">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            <span>Open Source</span>
+            <span class="footer-pill-tag">MIT</span>
+          </a>
+        </div>
+
+        <nav class="footer-links-grid" aria-label="Footer">
+          <div class="footer-col">
+            <h2 class="footer-col-title">Product</h2>
+            <a href="/">Create a link</a>
+            <a href="/#workbench">QR Generator</a>
+            <a id="footer-stats-link" href="/telemetry" hidden>Link Stats</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Guides</h2>
+            <a href="/docs">How it works</a>
+            <a href="/docs#source">Developer API</a>
+            <a href="/docs#source">Self-Hosting</a>
+          </div>
+          <div class="footer-col">
+            <h2 class="footer-col-title">Legal</h2>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Shorten. Free open-source project.</p>
+        <div class="footer-badges" aria-label="Highlights">
+          <span>Ad-free</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Instant QR</span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span>Clean sharing</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/telemetry.js"></script>
+</body>
+</html>
